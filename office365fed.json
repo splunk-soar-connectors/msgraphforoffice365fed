@@ -9,7 +9,7 @@
     "product_name": "Office 365 (MS Graph) - Federal",
     "product_version_regex": ".*",
     "publisher": "Splunk",
-    "app_version": "2.0.2",
+    "app_version": "2.0.3",
     "contributors": [
         {
             "name": "Athreya K M"
@@ -19,7 +19,7 @@
         }
     ],
     "license": "Copyright (c) 2017-2026 Splunk Inc.",
-    "utctime_updated": "2026-09-29T15:24:03.303466Z",
+    "utctime_updated": "2026-11-30T21:43:13.247973Z",
     "package_name": "phantom_msgraphforoffice365fed",
     "main_module": "office365fed_connector.py",
     "min_phantom_version": "6.3.0",
