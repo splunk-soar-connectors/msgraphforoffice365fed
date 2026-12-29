@@ -23,7 +23,11 @@ class AttachmentDepthPolicyTests(unittest.TestCase):
     def test_federal_recursive_path_enforces_and_propagates_depth_limit(self):
         source = CONNECTOR.read_text()
         tree = ast.parse(source)
-        handler = next(node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == "_extract_attachments")
+        handler = next(
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef) and node.name == "_extract_attachments"
+        )
         handler_source = ast.get_source_segment(source, handler)
 
         depth_arg = next(arg for arg in handler.args.args if arg.arg == "depth")
@@ -35,10 +39,14 @@ class AttachmentDepthPolicyTests(unittest.TestCase):
         recursive_calls = [
             node
             for node in ast.walk(handler)
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "_extract_attachments"
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "_extract_attachments"
         ]
         self.assertEqual(len(recursive_calls), 1)
-        depth_keyword = next((keyword for keyword in recursive_calls[0].keywords if keyword.arg == "depth"), None)
+        depth_keyword = next(
+            (keyword for keyword in recursive_calls[0].keywords if keyword.arg == "depth"), None
+        )
         self.assertIsNotNone(depth_keyword)
         self.assertIsInstance(depth_keyword.value, ast.BinOp)
 

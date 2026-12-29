@@ -31,8 +31,17 @@ CONNECTOR = ROOT / "office365fed_connector.py"
 
 def _load_method(name, namespace):
     tree = ast.parse(CONNECTOR.read_text())
-    method = next(node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == name)
-    exec(compile(ast.fix_missing_locations(ast.Module(body=[method], type_ignores=[])), str(CONNECTOR), "exec"), namespace)
+    method = next(
+        node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == name
+    )
+    exec(
+        compile(
+            ast.fix_missing_locations(ast.Module(body=[method], type_ignores=[])),
+            str(CONNECTOR),
+            "exec",
+        ),
+        namespace,
+    )
     return namespace[name]
 
 
@@ -55,7 +64,9 @@ class ActionResult:
 
 class TokenRefreshTests(unittest.TestCase):
     def setUp(self):
-        self.phantom = SimpleNamespace(APP_SUCCESS=0, APP_ERROR=-1, is_fail=lambda status: status != 0)
+        self.phantom = SimpleNamespace(
+            APP_SUCCESS=0, APP_ERROR=-1, is_fail=lambda status: status != 0
+        )
         self.namespace = {
             "phantom": self.phantom,
             "time": time,
@@ -74,7 +85,9 @@ class TokenRefreshTests(unittest.TestCase):
             debug_print=lambda *args: None,
         )
 
-        def make_rest_call(action_result, url, verify, headers, params, data, http_method, download=False):
+        def make_rest_call(
+            action_result, url, verify, headers, params, data, http_method, download=False
+        ):
             connector.requests.append((url, headers["Authorization"], download))
             status, body, message = responses.pop(0)
             action_result.set_status(status, message)
@@ -87,7 +100,9 @@ class TokenRefreshTests(unittest.TestCase):
 
         connector._make_rest_call = make_rest_call
         connector._get_token = get_token
-        connector._make_rest_call_helper = lambda action_result, endpoint, **kwargs: method(connector, action_result, endpoint, **kwargs)
+        connector._make_rest_call_helper = lambda action_result, endpoint, **kwargs: method(
+            connector, action_result, endpoint, **kwargs
+        )
         return connector
 
     def test_refreshes_before_request_when_token_has_expired(self):
@@ -117,7 +132,9 @@ class TokenRefreshTests(unittest.TestCase):
         saved_states = []
         connector._initialization_succeeded = True
         connector.save_state = lambda state: saved_states.append(deepcopy(state))
-        connector._get_token = lambda action_result: action_result.set_status(-1, "Token endpoint unavailable")
+        connector._get_token = lambda action_result: action_result.set_status(
+            -1, "Token endpoint unavailable"
+        )
         result = ActionResult()
         finalize = _load_method("finalize", self.namespace)
 
@@ -144,17 +161,28 @@ class TokenRefreshTests(unittest.TestCase):
     def test_retries_invalid_token_lifetime_once_with_new_token(self):
         for error in ("InvalidAuthenticationToken", "Invalid token lifetime"):
             with self.subTest(error=error):
-                connector = self._connector(time.time() + 3600, [(-1, None, f"Error: Status Code: 401 Data from server: {error}"), (0, {}, "")])
+                connector = self._connector(
+                    time.time() + 3600,
+                    [(-1, None, f"Error: Status Code: 401 Data from server: {error}"), (0, {}, "")],
+                )
 
-                status, body = connector._make_rest_call_helper(ActionResult(), "/users", download=True)
+                status, body = connector._make_rest_call_helper(
+                    ActionResult(), "/users", download=True
+                )
 
                 self.assertEqual((status, body), (0, {}))
                 self.assertEqual(connector.refresh_count, 1)
-                self.assertEqual([request[1] for request in connector.requests], ["Bearer old-token", "Bearer new-token"])
+                self.assertEqual(
+                    [request[1] for request in connector.requests],
+                    ["Bearer old-token", "Bearer new-token"],
+                )
                 self.assertTrue(all(request[2] for request in connector.requests))
 
     def test_does_not_refresh_for_unrelated_error(self):
-        connector = self._connector(time.time() + 3600, [(-1, None, "Error: Status Code: 403 Data from server: Access denied")])
+        connector = self._connector(
+            time.time() + 3600,
+            [(-1, None, "Error: Status Code: 403 Data from server: Access denied")],
+        )
 
         status, body = connector._make_rest_call_helper(ActionResult(), "/users")
 
@@ -164,7 +192,9 @@ class TokenRefreshTests(unittest.TestCase):
 
     def test_stops_before_graph_request_when_refresh_fails(self):
         connector = self._connector(time.time() - 1, [])
-        connector._get_token = lambda action_result: action_result.set_status(-1, "Token endpoint unavailable")
+        connector._get_token = lambda action_result: action_result.set_status(
+            -1, "Token endpoint unavailable"
+        )
 
         status, body = connector._make_rest_call_helper(ActionResult(), "/users")
 
@@ -181,13 +211,17 @@ class TokenRefreshTests(unittest.TestCase):
         self.assertEqual(connector.requests, [])
 
     def test_legacy_token_retries_invalid_lifetime_response(self):
-        connector = self._connector(None, [(-1, None, "InvalidAuthenticationToken. Invalid token lifetime"), (0, {}, "")])
+        connector = self._connector(
+            None, [(-1, None, "InvalidAuthenticationToken. Invalid token lifetime"), (0, {}, "")]
+        )
 
         status, body = connector._make_rest_call_helper(ActionResult(), "/users")
 
         self.assertEqual((status, body), (0, {}))
         self.assertEqual(connector.refresh_count, 1)
-        self.assertEqual([request[1] for request in connector.requests], ["Bearer old-token", "Bearer new-token"])
+        self.assertEqual(
+            [request[1] for request in connector.requests], ["Bearer old-token", "Bearer new-token"]
+        )
 
     def test_token_failure_sets_action_result_status(self):
         method = _load_method("_get_token", self.namespace)
@@ -278,7 +312,9 @@ class TokenRefreshTests(unittest.TestCase):
         connector._default_scope = "https://graph.microsoft.us/.default"
         connector._initialization_succeeded = True
         connector._get_private_key = lambda action_result: (0, "private-key")
-        connector._generate_new_cba_access_token = lambda action_result: cba_method(connector, action_result)
+        connector._generate_new_cba_access_token = lambda action_result: cba_method(
+            connector, action_result
+        )
         connector._get_token = lambda action_result: get_token_method(connector, action_result)
         connector.save_progress = lambda message: None
         connector.save_state = lambda state: saved_states.append(deepcopy(state))
@@ -295,7 +331,10 @@ class TokenRefreshTests(unittest.TestCase):
         self.assertEqual(saved_states, [initial_state])
 
     def test_oauth_without_refresh_token_returns_error_tuple(self):
-        namespace = {"phantom": self.phantom, "SERVER_TOKEN_URL": "{base_url}/{tenant}/oauth2/v2.0/token"}
+        namespace = {
+            "phantom": self.phantom,
+            "SERVER_TOKEN_URL": "{base_url}/{tenant}/oauth2/v2.0/token",
+        }
         method = _load_method("_generate_new_oauth_access_token", namespace)
         connector = SimpleNamespace(
             _admin_access=False,
@@ -329,7 +368,10 @@ class TokenRefreshTests(unittest.TestCase):
             _client_secret=None,
             _admin_access=True,
             _admin_consent=True,
-            _state={"admin_auth": {"access_token": "old-token"}, "non_admin_auth": {"access_token": "previous-delegated-token"}},
+            _state={
+                "admin_auth": {"access_token": "old-token"},
+                "non_admin_auth": {"access_token": "previous-delegated-token"},
+            },
             _generate_new_cba_access_token=generate_token,
             debug_print=lambda *args: None,
         )
@@ -355,9 +397,16 @@ class TokenRefreshTests(unittest.TestCase):
                 status_code=401,
                 headers={"Content-Type": "application/json"},
                 text='{"error": {"code": "InvalidAuthenticationToken", "message": "Invalid token lifetime"}}',
-                json=lambda: {"error": {"code": "InvalidAuthenticationToken", "message": "Invalid token lifetime"}},
+                json=lambda: {
+                    "error": {
+                        "code": "InvalidAuthenticationToken",
+                        "message": "Invalid token lifetime",
+                    }
+                },
             ),
-            SimpleNamespace(status_code=200, headers={"Content-Type": "text/plain"}, text="downloaded content"),
+            SimpleNamespace(
+                status_code=200, headers={"Content-Type": "text/plain"}, text="downloaded content"
+            ),
         ]
         requests_sent = []
 
@@ -388,9 +437,15 @@ class TokenRefreshTests(unittest.TestCase):
             _access_token="old-token",
             debug_print=lambda *args: None,
         )
-        connector._make_rest_call = lambda *args, **kwargs: make_rest_call(connector, *args, **kwargs)
-        connector._process_json_response = lambda response, action_result: process_json_response(connector, response, action_result)
-        connector._process_response = lambda response, action_result: process_response(connector, response, action_result)
+        connector._make_rest_call = lambda *args, **kwargs: make_rest_call(
+            connector, *args, **kwargs
+        )
+        connector._process_json_response = lambda response, action_result: process_json_response(
+            connector, response, action_result
+        )
+        connector._process_response = lambda response, action_result: process_response(
+            connector, response, action_result
+        )
 
         def get_token(action_result):
             connector._access_token = "new-token"
@@ -403,8 +458,13 @@ class TokenRefreshTests(unittest.TestCase):
 
         self.assertEqual((status, body), (0, "downloaded content"))
         self.assertEqual(result.get_status(), 0)
-        self.assertEqual([request[0] for request in requests_sent], ["https://graph.microsoft.us/v1.0/me"] * 2)
-        self.assertEqual([request[1]["Authorization"] for request in requests_sent], ["Bearer old-token", "Bearer new-token"])
+        self.assertEqual(
+            [request[0] for request in requests_sent], ["https://graph.microsoft.us/v1.0/me"] * 2
+        )
+        self.assertEqual(
+            [request[1]["Authorization"] for request in requests_sent],
+            ["Bearer old-token", "Bearer new-token"],
+        )
 
 
 if __name__ == "__main__":
