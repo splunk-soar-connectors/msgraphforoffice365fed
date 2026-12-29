@@ -45,7 +45,6 @@ from phantom.vault import Vault
 from office365fed_consts import *
 from process_email import ProcessEmail
 
-
 TC_FILE = "oauth_task.out"
 # National cloud endpoints (federal)
 SERVER_TOKEN_URL = "{base_url}/{tenant}/oauth2/v2.0/token"
@@ -3008,7 +3007,7 @@ class Office365Connector(BaseConnector):
             return (
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    f"Attachment size exceeds 3 MB. Large attachments require createUploadSession API, which is not supported in US Government clouds. "
+                    "Attachment size exceeds 3 MB. Large attachments require createUploadSession API, which is not supported in US Government clouds. "
                     "Please use an attachment smaller than 3 MB.",
                 ),
                 None,

@@ -24,7 +24,6 @@ from office365fed_consts import (
     MSGOFFICE365_CBA_AUTH_ERROR,
 )
 
-
 ROOT = Path(__file__).resolve().parents[1]
 CONNECTOR = ROOT / "office365fed_connector.py"
 
