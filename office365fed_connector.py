@@ -42,7 +42,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 from phantom.vault import Vault
 
-from office365fed_consts import *
+import office365fed_consts as consts
 from process_email import ProcessEmail
 
 TC_FILE = "oauth_task.out"
@@ -178,7 +178,7 @@ def _load_app_state(asset_id, app_connector=None):
     except Exception as e:
         if app_connector:
             error_msg = _get_error_msg_from_exception(e, app_connector)
-            app_connector.debug_print(f"{MSGOFFICE365_DECRYPTION_ERROR}: {error_msg}")
+            app_connector.debug_print(f"{consts.MSGOFFICE365_DECRYPTION_ERROR}: {error_msg}")
         state = {}
 
     return state
@@ -214,7 +214,7 @@ def _save_app_state(state, asset_id, app_connector=None):
     except Exception as e:
         if app_connector:
             error_msg = _get_error_msg_from_exception(e, app_connector)
-            app_connector.debug_print(f"{MSGOFFICE365_ENCRYPTION_ERROR}: {error_msg}")
+            app_connector.debug_print(f"{consts.MSGOFFICE365_ENCRYPTION_ERROR}: {error_msg}")
 
     if app_connector:
         app_connector.debug_print("Saving state: ", state)
@@ -239,7 +239,7 @@ def _get_error_msg_from_exception(e, app_connector=None):
     :return: error message
     """
     error_code = None
-    error_msg = MSGOFFICE365_ERROR_MSG_UNAVAILABLE
+    error_msg = consts.MSGOFFICE365_ERROR_MSG_UNAVAILABLE
     if app_connector:
         app_connector.error_print("Error occurred.", dump_object=e)
 
@@ -277,7 +277,7 @@ def _validate_integer(action_result, parameter, key, allow_zero=False):
             if not float(parameter).is_integer():
                 return (
                     action_result.set_status(
-                        phantom.APP_ERROR, MSGOFFICE365_VALID_INT_MSG.format(param=key)
+                        phantom.APP_ERROR, consts.MSGOFFICE365_VALID_INT_MSG.format(param=key)
                     ),
                     None,
                 )
@@ -286,21 +286,21 @@ def _validate_integer(action_result, parameter, key, allow_zero=False):
         except Exception:
             return (
                 action_result.set_status(
-                    phantom.APP_ERROR, MSGOFFICE365_VALID_INT_MSG.format(param=key)
+                    phantom.APP_ERROR, consts.MSGOFFICE365_VALID_INT_MSG.format(param=key)
                 ),
                 None,
             )
 
         if parameter < 0:
             return action_result.set_status(
-                phantom.APP_ERROR, MSGOFFICE365_NON_NEG_NON_ZERO_INT_MSG.format(param=key)
+                phantom.APP_ERROR, consts.MSGOFFICE365_NON_NEG_NON_ZERO_INT_MSG.format(param=key)
             ), None
 
         if not allow_zero and parameter == 0:
             return (
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    MSGOFFICE365_NON_NEG_NON_ZERO_INT_MSG.format(param=key),
+                    consts.MSGOFFICE365_NON_NEG_NON_ZERO_INT_MSG.format(param=key),
                 ),
                 None,
             )
@@ -567,7 +567,7 @@ class Office365Connector(BaseConnector):
         if not state.get("is_encrypted"):
             return state
         return self.check_state_fields(
-            state, encryption_helper.decrypt, MSGOFFICE365_DECRYPTION_ERROR
+            state, encryption_helper.decrypt, consts.MSGOFFICE365_DECRYPTION_ERROR
         )
 
     def _encrypt_state(self, state):
@@ -579,7 +579,7 @@ class Office365Connector(BaseConnector):
         """
 
         state = self.check_state_fields(
-            state, encryption_helper.encrypt, MSGOFFICE365_ENCRYPTION_ERROR
+            state, encryption_helper.encrypt, consts.MSGOFFICE365_ENCRYPTION_ERROR
         )
         state["is_encrypted"] = True
 
@@ -594,7 +594,7 @@ class Office365Connector(BaseConnector):
         return RetVal(
             action_result.set_status(
                 phantom.APP_ERROR,
-                MSGOFFICE365_ERROR_EMPTY_RESPONSE.format(code=response.status_code),
+                consts.MSGOFFICE365_ERROR_EMPTY_RESPONSE.format(code=response.status_code),
             ),
             None,
         )
@@ -752,7 +752,7 @@ class Office365Connector(BaseConnector):
                     headers=headers,
                     verify=verify,
                     params=params,
-                    timeout=MSGOFFICE365_DEFAULT_REQUEST_TIMEOUT,
+                    timeout=consts.MSGOFFICE365_DEFAULT_REQUEST_TIMEOUT,
                 )
             except Exception as e:
                 error_msg = _get_error_msg_from_exception(e, self)
@@ -777,7 +777,7 @@ class Office365Connector(BaseConnector):
         return self._process_response(r, action_result)
 
     def _get_asset_name(self, action_result):
-        rest_endpoint = SPLUNK_SOAR_ASSET_INFO_URL.format(
+        rest_endpoint = consts.SPLUNK_SOAR_ASSET_INFO_URL.format(
             url=self.get_phantom_base_url(), asset_id=self._asset_id
         )
 
@@ -806,7 +806,7 @@ class Office365Connector(BaseConnector):
         :param container: container's payload to update
         :return: status phantom.APP_ERROR/phantom.APP_SUCCESS with status message
         """
-        rest_endpoint = SPLUNK_SOAR_CONTAINER_INFO_URL.format(
+        rest_endpoint = consts.SPLUNK_SOAR_CONTAINER_INFO_URL.format(
             url=self.get_phantom_base_url(), container_id=container_id
         )
 
@@ -832,7 +832,7 @@ class Office365Connector(BaseConnector):
     def _get_phantom_base_url(self, action_result):
         ret_val, resp_json = self._make_rest_call(
             action_result,
-            SPLUNK_SOAR_SYS_INFO_URL.format(url=self.get_phantom_base_url()),
+            consts.SPLUNK_SOAR_SYS_INFO_URL.format(url=self.get_phantom_base_url()),
             False,
         )
 
@@ -940,7 +940,7 @@ class Office365Connector(BaseConnector):
             and msg
             and (
                 ("token" in msg and "expired" in msg)
-                or any(failure_msg in msg for failure_msg in MSGOFFICE365_AUTH_FAILURE_MSG)
+                or any(failure_msg in msg for failure_msg in consts.MSGOFFICE365_AUTH_FAILURE_MSG)
             )
         ):
             self.debug_print(
@@ -1426,7 +1426,7 @@ class Office365Connector(BaseConnector):
         container = {}
 
         container["name"] = email["subject"] if email["subject"] else email["id"]
-        container_description = MSGOFFICE365_CONTAINER_DESCRIPTION.format(
+        container_description = consts.MSGOFFICE365_CONTAINER_DESCRIPTION.format(
             last_modified_time=email["lastModifiedDateTime"]
         )
         container["description"] = container_description
@@ -1438,7 +1438,7 @@ class Office365Connector(BaseConnector):
         if phantom.is_fail(ret_val) or not container_id:
             return action_result.set_status(phantom.APP_ERROR, msg)
 
-        if MSGOFFICE365_DUPLICATE_CONTAINER_FOUND_MSG in msg.lower():
+        if consts.MSGOFFICE365_DUPLICATE_CONTAINER_FOUND_MSG in msg.lower():
             self.debug_print("Duplicate container found")
             if retry_existing:
                 self.debug_print("Retrying artifact ingestion for a previously failed email")
@@ -1648,7 +1648,7 @@ class Office365Connector(BaseConnector):
                 list(
                     filter(
                         lambda x: x in action_result.get_message(),
-                        MSGOFFICE365_ASSET_PARAM_CHECK_LIST_ERROR,
+                        consts.MSGOFFICE365_ASSET_PARAM_CHECK_LIST_ERROR,
                     )
                 )
             )
@@ -1907,7 +1907,7 @@ class Office365Connector(BaseConnector):
         if not events:
             # No events found is a valid scenario that there can be 0 events returned
             # even if the API call is a success for the correct given inputs and hence, returning APP_SUCCESS.
-            return action_result.set_status(phantom.APP_SUCCESS, MSGOFFICE365_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.MSGOFFICE365_NO_DATA_FOUND)
 
         for event in events:
             attendees = [
@@ -1946,7 +1946,7 @@ class Office365Connector(BaseConnector):
             return action_result.get_status()
 
         if not groups:
-            return action_result.set_status(phantom.APP_SUCCESS, MSGOFFICE365_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.MSGOFFICE365_NO_DATA_FOUND)
 
         for group in groups:
             action_result.add_data(group)
@@ -1979,11 +1979,13 @@ class Office365Connector(BaseConnector):
             is_advance_query = True
 
         if method.lower() not in ("group id", "group e-mail"):
-            return action_result.set_status(phantom.APP_ERROR, MSGOFFICE365_INVALID_METHOD)
+            return action_result.set_status(phantom.APP_ERROR, consts.MSGOFFICE365_INVALID_METHOD)
 
         if method.lower() == "group e-mail":
             if not util.is_email(identificator):
-                return action_result.set_status(phantom.APP_ERROR, MSGOFFICE365_INVALID_EMAIL)
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.MSGOFFICE365_INVALID_EMAIL
+                )
 
             name_filtering = f"mail eq '{identificator}'"
             ret_val, group = self._paginator(action_result, "/groups", limit, query=name_filtering)
@@ -2012,7 +2014,7 @@ class Office365Connector(BaseConnector):
             return action_result.get_status()
 
         if not members:
-            return action_result.set_status(phantom.APP_SUCCESS, MSGOFFICE365_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.MSGOFFICE365_NO_DATA_FOUND)
 
         for member in members:
             action_result.add_data(member)
@@ -2048,7 +2050,7 @@ class Office365Connector(BaseConnector):
             return action_result.get_status()
 
         if not users:
-            return action_result.set_status(phantom.APP_SUCCESS, MSGOFFICE365_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.MSGOFFICE365_NO_DATA_FOUND)
 
         for user in users:
             action_result.add_data(user)
@@ -2075,7 +2077,7 @@ class Office365Connector(BaseConnector):
             return action_result.get_status()
 
         if not rules:
-            return action_result.set_status(phantom.APP_SUCCESS, MSGOFFICE365_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.MSGOFFICE365_NO_DATA_FOUND)
 
         for rule in rules:
             action_result.add_data(rule)
@@ -2121,7 +2123,7 @@ class Office365Connector(BaseConnector):
             return action_result.get_status()
 
         if not rule:
-            return action_result.set_status(phantom.APP_SUCCESS, MSGOFFICE365_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.MSGOFFICE365_NO_DATA_FOUND)
 
         rule = self.flatten_json(rule)
         self.debug_print(rule)
@@ -2194,7 +2196,7 @@ class Office365Connector(BaseConnector):
 
         if not folders:
             return (
-                action_result.set_status(phantom.APP_SUCCESS, MSGOFFICE365_NO_DATA_FOUND),
+                action_result.set_status(phantom.APP_SUCCESS, consts.MSGOFFICE365_NO_DATA_FOUND),
                 None,
             )
 
@@ -2430,7 +2432,7 @@ class Office365Connector(BaseConnector):
 
         params = {"$orderBy": f"lastModifiedDateTime {order}"}
 
-        params["$select"] = ",".join(MSGOFFICE365_SELECT_PARAMETER_LIST)
+        params["$select"] = ",".join(consts.MSGOFFICE365_SELECT_PARAMETER_LIST)
 
         if start_time:
             params["$filter"] = f"lastModifiedDateTime ge {start_time}"
@@ -2452,7 +2454,9 @@ class Office365Connector(BaseConnector):
                 return action_result.get_status()
 
             if not emails:
-                return action_result.set_status(phantom.APP_SUCCESS, MSGOFFICE365_NO_DATA_FOUND)
+                return action_result.set_status(
+                    phantom.APP_SUCCESS, consts.MSGOFFICE365_NO_DATA_FOUND
+                )
 
             pending_failed_email_ids = {
                 str(email_id) for email_id in self._state.get("failed_email_ids", []) if email_id
@@ -2513,8 +2517,8 @@ class Office365Connector(BaseConnector):
 
             if not self.is_poll_now():
                 last_time = datetime.strptime(
-                    emails[email_index]["lastModifiedDateTime"], O365_TIME_FORMAT
-                ).strftime(O365_TIME_FORMAT)
+                    emails[email_index]["lastModifiedDateTime"], consts.O365_TIME_FORMAT
+                ).strftime(consts.O365_TIME_FORMAT)
                 self._state["last_time"] = last_time
                 self.save_state(deepcopy(self._state))
 
@@ -2626,7 +2630,7 @@ class Office365Connector(BaseConnector):
         folder_ids = []
         # searches through well known folders
         if param.get("search_well_known_folders", False):
-            for folder in MSGOFFICE365_WELL_KNOWN_FOLDERS_FILTER:
+            for folder in consts.MSGOFFICE365_WELL_KNOWN_FOLDERS_FILTER:
                 folder_ids.append(folder)
 
         # folder
@@ -2682,7 +2686,7 @@ class Office365Connector(BaseConnector):
             return action_result.get_status()
 
         if not messages:
-            return action_result.set_status(phantom.APP_SUCCESS, MSGOFFICE365_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.MSGOFFICE365_NO_DATA_FOUND)
 
         action_result.update_data(messages)
         action_result.update_summary({"emails_matched": action_result.get_data_size()})
@@ -3002,7 +3006,7 @@ class Office365Connector(BaseConnector):
                 phantom.APP_ERROR, f"Failed to find vault entry {vault_id}"
             ), None
 
-        if vault_info["size"] > MSGOFFICE365_UPLOAD_SESSION_CUTOFF:
+        if vault_info["size"] > consts.MSGOFFICE365_UPLOAD_SESSION_CUTOFF:
             # createUploadSession is not supported in US Government clouds
             return (
                 action_result.set_status(
@@ -3136,7 +3140,7 @@ class Office365Connector(BaseConnector):
         headers = {}
 
         # maximum page size
-        page_size = MSGOFFICE365_PER_PAGE_COUNT
+        page_size = consts.MSGOFFICE365_PER_PAGE_COUNT
 
         if limit and limit < page_size:
             page_size = limit
@@ -3292,8 +3296,8 @@ class Office365Connector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         email_address = param["email_address"]
-        folder = param.get("folder", MSGOFFICE365_DEFAULT_FOLDER)
-        limit = param.get("limit", MSGOFFICE365_DEFAULT_LIMIT)
+        folder = param.get("folder", consts.MSGOFFICE365_DEFAULT_FOLDER)
+        limit = param.get("limit", consts.MSGOFFICE365_DEFAULT_LIMIT)
         offset = param.get("offset", 0)
         ingest = param.get("plus_ingest", False)
         download_attachments = param.get("download_attachments", False)
@@ -3319,25 +3323,27 @@ class Office365Connector(BaseConnector):
         endpoint = f"/users/{_quote_path_segment(email_address)}/mailFolders/{_quote_path_segment(folder)}/messages"
         params = {
             "$top": limit,
-            "$orderby": MSGOFFICE365_ORDERBY_RECEIVED_DESC,
-            "$select": ",".join(MSGOFFICE365_SELECT_PARAMETER_LIST),
+            "$orderby": consts.MSGOFFICE365_ORDERBY_RECEIVED_DESC,
+            "$select": ",".join(consts.MSGOFFICE365_SELECT_PARAMETER_LIST),
             "$skip": offset,
         }
 
         date_filters = []
         if param.get("start_date"):
             date_filters.append(
-                MSGOFFICE365_RECEIVED_DATE_FILTER.format(
+                consts.MSGOFFICE365_RECEIVED_DATE_FILTER.format(
                     operator="ge", date=param.get("start_date")
                 )
             )
         if param.get("end_date"):
             date_filters.append(
-                MSGOFFICE365_RECEIVED_DATE_FILTER.format(operator="le", date=param.get("end_date"))
+                consts.MSGOFFICE365_RECEIVED_DATE_FILTER.format(
+                    operator="le", date=param.get("end_date")
+                )
             )
 
         if date_filters:
-            params["$filter"] = MSGOFFICE365_DATE_FILTER_AND.join(date_filters)
+            params["$filter"] = consts.MSGOFFICE365_DATE_FILTER_AND.join(date_filters)
 
         ret_val, messages = self._paginator(action_result, endpoint, limit=limit, params=params)
 
@@ -3506,21 +3512,25 @@ class Office365Connector(BaseConnector):
                 private_key = "\n".join([m.group(1), m.group(2).replace(" ", "\n"), m.group(3)])
                 return phantom.APP_SUCCESS, private_key
             else:
-                return action_result.set_status(phantom.APP_ERROR, MSGOFFICE365_CBA_KEY_ERROR), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.MSGOFFICE365_CBA_KEY_ERROR
+                ), None
 
     def _generate_new_cba_access_token(self, action_result):
         self.save_progress("Generating token using Certificate Based Authentication...")
 
         # Certificate Based Authentication requires both Certificate Thumbprint and Certificate Private Key
         if not (self._thumbprint and self._certificate_private_key):
-            self.save_progress(MSGOFFICE365_CBA_AUTH_ERROR)
-            return action_result.set_status(phantom.APP_ERROR, MSGOFFICE365_CBA_AUTH_ERROR), None
+            self.save_progress(consts.MSGOFFICE365_CBA_AUTH_ERROR)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.MSGOFFICE365_CBA_AUTH_ERROR
+            ), None
 
         # Check non-interactive is enabled for CBA auth
         if not self._admin_consent:
-            self.save_progress(MSGOFFICE365_CBA_ADMIN_CONSENT_ERROR)
+            self.save_progress(consts.MSGOFFICE365_CBA_ADMIN_CONSENT_ERROR)
             return action_result.set_status(
-                phantom.APP_ERROR, MSGOFFICE365_CBA_ADMIN_CONSENT_ERROR
+                phantom.APP_ERROR, consts.MSGOFFICE365_CBA_ADMIN_CONSENT_ERROR
             ), None
 
         ret_val, self._private_key = self._get_private_key(action_result)
@@ -3650,11 +3660,11 @@ class Office365Connector(BaseConnector):
         self._state = self.load_state()
 
         if not isinstance(self._state, dict):
-            self.debug_print(MSGOFFICE365_STATE_FILE_CORRUPT_ERROR)
+            self.debug_print(consts.MSGOFFICE365_STATE_FILE_CORRUPT_ERROR)
             self._reset_state_file()
 
             return action_result.set_status(
-                phantom.APP_ERROR, MSGOFFICE365_STATE_FILE_CORRUPT_ERROR
+                phantom.APP_ERROR, consts.MSGOFFICE365_STATE_FILE_CORRUPT_ERROR
             )
 
         # Scenario -
@@ -3667,12 +3677,12 @@ class Office365Connector(BaseConnector):
         if self._admin_access:
             if self._access_token != self._state.get("admin_auth", {}).get("access_token"):
                 return action_result.set_status(
-                    phantom.APP_ERROR, MSGOFFICE365_INVALID_PERMISSION_ERROR
+                    phantom.APP_ERROR, consts.MSGOFFICE365_INVALID_PERMISSION_ERROR
                 )
         else:
             if self._access_token != self._state.get("non_admin_auth", {}).get("access_token"):
                 return action_result.set_status(
-                    phantom.APP_ERROR, MSGOFFICE365_INVALID_PERMISSION_ERROR
+                    phantom.APP_ERROR, consts.MSGOFFICE365_INVALID_PERMISSION_ERROR
                 )
 
         self.debug_print("Token generated successfully")
@@ -3712,7 +3722,7 @@ class Office365Connector(BaseConnector):
         else:
             # Scope is required for non-admin access
             if not self._scope:
-                self.save_progress(MSGOFFICE365_NON_ADMIN_SCOPE_ERROR)
+                self.save_progress(consts.MSGOFFICE365_NON_ADMIN_SCOPE_ERROR)
                 return action_result.set_status(phantom.APP_ERROR)
             # Create the url authorization, this is the one pointing to the oauth server side
             admin_consent_url = f"{self._entra_base_url}/{self._tenant}/oauth2/v2.0/authorize"
@@ -3738,7 +3748,7 @@ class Office365Connector(BaseConnector):
             "Please connect to the following URL from a different tab to continue the connectivity process"
         )
         self.save_progress(url_to_show)
-        self.save_progress(MSGOFFICE365_AUTHORIZE_TROUBLESHOOT_MSG)
+        self.save_progress(consts.MSGOFFICE365_AUTHORIZE_TROUBLESHOOT_MSG)
 
         time.sleep(5)
 
@@ -3760,7 +3770,7 @@ class Office365Connector(BaseConnector):
                 os.unlink(auth_status_file_path)
                 break
 
-            time.sleep(TC_STATUS_SLEEP)
+            time.sleep(consts.TC_STATUS_SLEEP)
 
         if not completed:
             self.save_progress("Authentication process does not seem to be completed. Timing out")
@@ -3814,8 +3824,8 @@ class Office365Connector(BaseConnector):
 
         self._tenant = config["tenant"]
         self._client_id = config["client_id"]
-        self._auth_type = MSGOFFICE365_AUTH_TYPES.get(
-            config.get("auth_type", MSGOFFICE365_AUTH_AUTOMATIC)
+        self._auth_type = consts.MSGOFFICE365_AUTH_TYPES.get(
+            config.get("auth_type", consts.MSGOFFICE365_AUTH_AUTOMATIC)
         )
         self._client_secret = config.get("client_secret")
         self._admin_access = config.get("admin_access")
@@ -3838,21 +3848,25 @@ class Office365Connector(BaseConnector):
         if self._auth_type == "cba":
             # Certificate Based Authentication requires both Certificate Thumbprint and Certificate Private Key
             if not (self._thumbprint and self._certificate_private_key):
-                return self.set_status(phantom.APP_ERROR, MSGOFFICE365_CBA_AUTH_ERROR)
+                return self.set_status(phantom.APP_ERROR, consts.MSGOFFICE365_CBA_AUTH_ERROR)
 
             # Check non-interactive is enabled for CBA auth
             if not self._admin_consent:
-                return self.set_status(phantom.APP_ERROR, MSGOFFICE365_CBA_ADMIN_CONSENT_ERROR)
+                return self.set_status(
+                    phantom.APP_ERROR, consts.MSGOFFICE365_CBA_ADMIN_CONSENT_ERROR
+                )
         elif self._auth_type == "oauth":
             # OAuth Authentication requires Client Secret
             if not self._client_secret:
-                return self.set_status(phantom.APP_ERROR, MSGOFFICE365_OAUTH_AUTH_ERROR)
+                return self.set_status(phantom.APP_ERROR, consts.MSGOFFICE365_OAUTH_AUTH_ERROR)
         else:
             # Must either supply cba or oauth credentials for automatic auth
             if not self._client_secret and not (self._thumbprint and self._certificate_private_key):
-                return self.set_status(phantom.APP_ERROR, MSGOFFICE365_AUTOMATIC_AUTH_ERROR)
+                return self.set_status(phantom.APP_ERROR, consts.MSGOFFICE365_AUTOMATIC_AUTH_ERROR)
 
-        self._number_of_retries = config.get("retry_count", MSGOFFICE365_DEFAULT_NUMBER_OF_RETRIES)
+        self._number_of_retries = config.get(
+            "retry_count", consts.MSGOFFICE365_DEFAULT_NUMBER_OF_RETRIES
+        )
         ret_val, self._number_of_retries = _validate_integer(
             self,
             self._number_of_retries,
@@ -3862,7 +3876,9 @@ class Office365Connector(BaseConnector):
         if phantom.is_fail(ret_val):
             return self.get_status()
 
-        self._retry_wait_time = config.get("retry_wait_time", MSGOFFICE365_DEFAULT_RETRY_WAIT_TIME)
+        self._retry_wait_time = config.get(
+            "retry_wait_time", consts.MSGOFFICE365_DEFAULT_RETRY_WAIT_TIME
+        )
         ret_val, self._retry_wait_time = _validate_integer(
             self,
             self._retry_wait_time,
@@ -3876,7 +3892,7 @@ class Office365Connector(BaseConnector):
 
         if not self._admin_access:
             if not self._scope and self._auth_type == "oauth":
-                return self.set_status(phantom.APP_ERROR, MSGOFFICE365_NON_ADMIN_SCOPE_ERROR)
+                return self.set_status(phantom.APP_ERROR, consts.MSGOFFICE365_NON_ADMIN_SCOPE_ERROR)
 
             self._access_token = self._state.get("non_admin_auth", {}).get("access_token", None)
             self._refresh_token = self._state.get("non_admin_auth", {}).get("refresh_token", None)
@@ -3897,7 +3913,7 @@ class Office365Connector(BaseConnector):
 
                 return self.set_status(
                     phantom.APP_ERROR,
-                    f"{MSGOFFICE365_RUN_CONNECTIVITY_MSG}. {action_result.get_message()}",
+                    f"{consts.MSGOFFICE365_RUN_CONNECTIVITY_MSG}. {action_result.get_message()}",
                 )
 
         # Create ProcessEmail Object for on_poll
@@ -3955,7 +3971,9 @@ if __name__ == "__main__":
         login_url = f"{BaseConnector._get_phantom_base_url()}login"
         try:
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=MSGOFFICE365_DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(
+                login_url, verify=verify, timeout=consts.MSGOFFICE365_DEFAULT_REQUEST_TIMEOUT
+            )
             csrftoken = r.cookies["csrftoken"]
             data = {
                 "username": args.username,
@@ -3973,7 +3991,7 @@ if __name__ == "__main__":
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=MSGOFFICE365_DEFAULT_REQUEST_TIMEOUT,
+                timeout=consts.MSGOFFICE365_DEFAULT_REQUEST_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
 
