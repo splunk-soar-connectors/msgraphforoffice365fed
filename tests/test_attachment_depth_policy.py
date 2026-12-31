@@ -30,7 +30,7 @@ class AttachmentDepthPolicyTests(unittest.TestCase):
         handler_source = ast.get_source_segment(source, handler)
 
         depth_arg = next(arg for arg in handler.args.args if arg.arg == "depth")
-        self.assertIsNotNone(depth_arg)
+        assert (depth_arg) is not None
         self.assertIn("if depth >= MSGOFFICE365_MAX_ATTACHMENT_DEPTH", handler_source)
         self.assertIn("depth=depth + 1", handler_source)
         self.assertIn("return action_result.get_status()", handler_source)
@@ -42,11 +42,11 @@ class AttachmentDepthPolicyTests(unittest.TestCase):
             and isinstance(node.func, ast.Attribute)
             and node.func.attr == "_extract_attachments"
         ]
-        self.assertEqual(len(recursive_calls), 1)
+        assert (len(recursive_calls)) == 1
         depth_keyword = next(
             (keyword for keyword in recursive_calls[0].keywords if keyword.arg == "depth"), None
         )
-        self.assertIsNotNone(depth_keyword)
+        assert (depth_keyword) is not None
         self.assertIsInstance(depth_keyword.value, ast.BinOp)
 
 

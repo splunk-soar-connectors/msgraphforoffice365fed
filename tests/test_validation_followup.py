@@ -59,10 +59,7 @@ class ValidationFollowupTests(unittest.TestCase):
                 helper(value)
 
     def test_path_helper_preserves_opaque_identifiers(self):
-        self.assertEqual(
-            _load_quote_helper()("user/name@example.com"),
-            "user%2Fname%40example.com",
-        )
+        assert (_load_quote_helper()("user/name@example.com")) == ("user%2Fname%40example.com")
 
     def test_oauth_start_requires_the_pending_flow_nonce(self):
         source = _function_source("_handle_oauth_start")

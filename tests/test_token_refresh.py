@@ -110,8 +110,8 @@ class TokenRefreshTests(unittest.TestCase):
         status, body = connector._make_rest_call_helper(ActionResult(), "/me")
 
         self.assertEqual((status, body), (0, {"value": []}))
-        self.assertEqual(connector.refresh_count, 1)
-        self.assertEqual(connector.requests[0][1], "Bearer new-token")
+        assert (connector.refresh_count) == 1
+        assert (connector.requests[0][1]) == ("Bearer new-token")
 
     def test_refreshes_at_recorded_expiry(self):
         self.namespace["time"] = SimpleNamespace(time=lambda: 1000)
@@ -120,8 +120,8 @@ class TokenRefreshTests(unittest.TestCase):
         status, body = connector._make_rest_call_helper(ActionResult(), "/me")
 
         self.assertEqual((status, body), (0, {}))
-        self.assertEqual(connector.refresh_count, 1)
-        self.assertEqual(connector.requests[0][1], "Bearer new-token")
+        assert (connector.refresh_count) == 1
+        assert (connector.requests[0][1]) == ("Bearer new-token")
 
     def test_valid_token_survives_token_endpoint_outage_and_finalize(self):
         self.namespace["time"] = SimpleNamespace(time=lambda: 1000)
@@ -141,9 +141,9 @@ class TokenRefreshTests(unittest.TestCase):
         finalize(connector)
 
         self.assertEqual((status, body), (0, {"value": []}))
-        self.assertEqual(result.get_status(), 0)
-        self.assertEqual(result.get_message(), "")
-        self.assertEqual(connector.requests[0][1], "Bearer old-token")
+        assert (result.get_status()) == 0
+        assert (result.get_message()) == ("")
+        assert (connector.requests[0][1]) == ("Bearer old-token")
         self.assertEqual(connector._state, initial_state)
         self.assertEqual(saved_states, [initial_state])
 
@@ -153,9 +153,9 @@ class TokenRefreshTests(unittest.TestCase):
 
         status, _ = connector._make_rest_call_helper(ActionResult(), "/users")
 
-        self.assertEqual(status, 0)
-        self.assertEqual(connector.refresh_count, 0)
-        self.assertEqual(connector.requests[0][1], "Bearer old-token")
+        assert (status) == 0
+        assert (connector.refresh_count) == 0
+        assert (connector.requests[0][1]) == ("Bearer old-token")
 
     def test_retries_invalid_token_lifetime_once_with_new_token(self):
         for error in ("InvalidAuthenticationToken", "Invalid token lifetime"):
@@ -235,7 +235,7 @@ class TokenRefreshTests(unittest.TestCase):
 
         self.assertEqual(status, -1)
         self.assertEqual(result.get_status(), -1)
-        self.assertEqual(result.get_message(), "Unable to generate access token")
+        assert (result.get_message()) == ("Unable to generate access token")
 
     def test_preflight_stops_after_cba_token_generator_failure(self):
         method = _load_method("_get_token", self.namespace)
@@ -351,7 +351,7 @@ class TokenRefreshTests(unittest.TestCase):
         status, body = method(connector, result)
 
         self.assertEqual((status, body), (-1, None))
-        self.assertEqual(result.get_message(), "Unexpected details retrieved from the state file.")
+        assert (result.get_message()) == ("Unexpected details retrieved from the state file.")
 
     def test_token_expiry_is_saved_with_new_access_token(self):
         clock = SimpleNamespace(now=1000)
@@ -378,9 +378,9 @@ class TokenRefreshTests(unittest.TestCase):
         connector.load_state = lambda: connector.saved_state
         status = method(connector, ActionResult())
 
-        self.assertEqual(status, 0)
-        self.assertEqual(connector.saved_state["admin_auth"]["access_token"], "new-token")
-        self.assertEqual(connector.saved_state["admin_auth"]["expires_at"], 4600)
+        assert (status) == 0
+        assert (connector.saved_state["admin_auth"]["access_token"]) == ("new-token")
+        assert (connector.saved_state["admin_auth"]["expires_at"]) == 4600
         self.assertNotIn("non_admin_auth", connector.saved_state)
 
     def test_download_retries_graph_401_with_new_token(self):
