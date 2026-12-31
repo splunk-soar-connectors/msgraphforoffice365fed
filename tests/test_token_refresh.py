@@ -109,7 +109,7 @@ class TokenRefreshTests(unittest.TestCase):
 
         status, body = connector._make_rest_call_helper(ActionResult(), "/me")
 
-        self.assertEqual((status, body), (0, {"value": []}))
+        assert ((status, body)) == ((0, {"value": []}))
         assert (connector.refresh_count) == 1
         assert (connector.requests[0][1]) == ("Bearer new-token")
 
@@ -119,7 +119,7 @@ class TokenRefreshTests(unittest.TestCase):
 
         status, body = connector._make_rest_call_helper(ActionResult(), "/me")
 
-        self.assertEqual((status, body), (0, {}))
+        assert ((status, body)) == ((0, {}))
         assert (connector.refresh_count) == 1
         assert (connector.requests[0][1]) == ("Bearer new-token")
 
@@ -140,12 +140,12 @@ class TokenRefreshTests(unittest.TestCase):
         status, body = connector._make_rest_call_helper(result, "/me")
         finalize(connector)
 
-        self.assertEqual((status, body), (0, {"value": []}))
+        assert ((status, body)) == ((0, {"value": []}))
         assert (result.get_status()) == 0
         assert (result.get_message()) == ("")
         assert (connector.requests[0][1]) == ("Bearer old-token")
         self.assertEqual(connector._state, initial_state)
-        self.assertEqual(saved_states, [initial_state])
+        assert (saved_states) == ([initial_state])
 
     def test_preflight_uses_current_auth_mode_when_both_states_exist(self):
         connector = self._connector(time.time() + 3600, [(0, {}, "")])
@@ -197,8 +197,8 @@ class TokenRefreshTests(unittest.TestCase):
 
         status, body = connector._make_rest_call_helper(ActionResult(), "/users")
 
-        self.assertEqual((status, body), (-1, None))
-        self.assertEqual(connector.requests, [])
+        assert ((status, body)) == ((-1, None))
+        assert (connector.requests) == ([])
 
     def test_stops_when_refresh_status_is_not_recorded_on_action_result(self):
         connector = self._connector(time.time() - 1, [])
@@ -206,8 +206,8 @@ class TokenRefreshTests(unittest.TestCase):
 
         status, body = connector._make_rest_call_helper(ActionResult(), "/users")
 
-        self.assertEqual((status, body), (-1, None))
-        self.assertEqual(connector.requests, [])
+        assert ((status, body)) == ((-1, None))
+        assert (connector.requests) == ([])
 
     def test_legacy_token_retries_invalid_lifetime_response(self):
         connector = self._connector(
@@ -248,9 +248,9 @@ class TokenRefreshTests(unittest.TestCase):
 
         status, body = connector._make_rest_call_helper(result, "/users")
 
-        self.assertEqual((status, body), (-1, None))
+        assert ((status, body)) == ((-1, None))
         self.assertEqual(result.get_status(), -1)
-        self.assertEqual(connector.requests, [])
+        assert (connector.requests) == ([])
 
     def test_cba_validation_failures_set_action_result_status(self):
         namespace = {
@@ -322,12 +322,12 @@ class TokenRefreshTests(unittest.TestCase):
         status, body = connector._make_rest_call_helper(result, "/users")
         finalize_method(connector)
 
-        self.assertEqual((status, body), (-1, None))
+        assert ((status, body)) == ((-1, None))
         self.assertEqual(result.get_status(), -1)
         assert ("invalid_client") in (result.get_message())
         self.assertFalse(connector.requests)
         self.assertEqual(connector._state, initial_state)
-        self.assertEqual(saved_states, [initial_state])
+        assert (saved_states) == ([initial_state])
 
     def test_oauth_without_refresh_token_returns_error_tuple(self):
         namespace = {
@@ -350,7 +350,7 @@ class TokenRefreshTests(unittest.TestCase):
 
         status, body = method(connector, result)
 
-        self.assertEqual((status, body), (-1, None))
+        assert ((status, body)) == ((-1, None))
         assert (result.get_message()) == ("Unexpected details retrieved from the state file.")
 
     def test_token_expiry_is_saved_with_new_access_token(self):
