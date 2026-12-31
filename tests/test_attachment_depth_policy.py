@@ -31,9 +31,9 @@ class AttachmentDepthPolicyTests(unittest.TestCase):
 
         depth_arg = next(arg for arg in handler.args.args if arg.arg == "depth")
         assert (depth_arg) is not None
-        self.assertIn("if depth >= MSGOFFICE365_MAX_ATTACHMENT_DEPTH", handler_source)
-        self.assertIn("depth=depth + 1", handler_source)
-        self.assertIn("return action_result.get_status()", handler_source)
+        assert ("if depth >= MSGOFFICE365_MAX_ATTACHMENT_DEPTH") in (handler_source)
+        assert ("depth=depth + 1") in (handler_source)
+        assert ("return action_result.get_status()") in (handler_source)
 
         recursive_calls = [
             node

@@ -324,7 +324,7 @@ class TokenRefreshTests(unittest.TestCase):
 
         self.assertEqual((status, body), (-1, None))
         self.assertEqual(result.get_status(), -1)
-        self.assertIn("invalid_client", result.get_message())
+        assert ("invalid_client") in (result.get_message())
         self.assertFalse(connector.requests)
         self.assertEqual(connector._state, initial_state)
         self.assertEqual(saved_states, [initial_state])
@@ -381,7 +381,7 @@ class TokenRefreshTests(unittest.TestCase):
         assert (status) == 0
         assert (connector.saved_state["admin_auth"]["access_token"]) == ("new-token")
         assert (connector.saved_state["admin_auth"]["expires_at"]) == 4600
-        self.assertNotIn("non_admin_auth", connector.saved_state)
+        assert ("non_admin_auth") not in (connector.saved_state)
 
     def test_download_retries_graph_401_with_new_token(self):
         class Soup:

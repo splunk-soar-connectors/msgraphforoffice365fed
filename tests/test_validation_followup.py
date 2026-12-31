@@ -63,19 +63,19 @@ class ValidationFollowupTests(unittest.TestCase):
 
     def test_oauth_start_requires_the_pending_flow_nonce(self):
         source = _function_source("_handle_oauth_start")
-        self.assertIn('request.GET.get("state_nonce", "")', source)
-        self.assertIn("hmac.compare_digest(stored_nonce, presented_nonce)", source)
+        assert ('request.GET.get("state_nonce", "")') in (source)
+        assert ("hmac.compare_digest(stored_nonce, presented_nonce)") in (source)
 
     def test_oauth_start_link_carries_the_pending_flow_nonce(self):
         source = CONNECTOR.read_text()
-        self.assertIn('"state_nonce": flow_nonce', source)
-        self.assertIn('url_to_show = f"{app_rest_url}/start_oauth?{start_query}"', source)
+        assert ('"state_nonce": flow_nonce') in (source)
+        assert ('url_to_show = f"{app_rest_url}/start_oauth?{start_query}"') in (source)
 
     def test_polling_never_advances_past_a_failed_email(self):
         source = _function_source("_handle_on_poll")
-        self.assertIn('self._state["failed_email_ids"] = sorted(', source)
-        self.assertIn("the polling checkpoint was not advanced", source)
-        self.assertIn('self._state["last_time"] = last_time', source)
+        assert ('self._state["failed_email_ids"] = sorted(') in (source)
+        assert ("the polling checkpoint was not advanced") in (source)
+        assert ('self._state["last_time"] = last_time') in (source)
         self.assertLess(
             source.index("the polling checkpoint was not advanced"),
             source.index('self._state["last_time"] = last_time'),
@@ -83,14 +83,14 @@ class ValidationFollowupTests(unittest.TestCase):
 
     def test_polling_retries_failed_existing_containers(self):
         source = _function_source("_process_email_data")
-        self.assertIn("retry_existing=False", source)
-        self.assertIn("if retry_existing:", source)
-        self.assertIn("if not retry_existing:", source)
+        assert ("retry_existing=False") in (source)
+        assert ("if retry_existing:") in (source)
+        assert ("if not retry_existing:") in (source)
 
     def test_latest_first_is_processed_in_lossless_order(self):
         source = _function_source("_handle_on_poll")
-        self.assertIn('order = "asc"', source)
-        self.assertNotIn('else "desc"', source)
+        assert ('order = "asc"') in (source)
+        assert ('else "desc"') not in (source)
 
 
 if __name__ == "__main__":
