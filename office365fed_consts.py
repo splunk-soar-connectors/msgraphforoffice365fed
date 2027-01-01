@@ -1,4 +1,4 @@
-# File: office365fed_consts.py
+# This source file is office365fed_consts.py.
 #
 # Copyright (c) 2017-2026 Splunk Inc.
 #
