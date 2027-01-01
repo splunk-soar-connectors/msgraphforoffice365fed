@@ -47,7 +47,7 @@ class AttachmentDepthPolicyTests(unittest.TestCase):
             (keyword for keyword in recursive_calls[0].keywords if keyword.arg == "depth"), None
         )
         assert (depth_keyword) is not None
-        self.assertIsInstance(depth_keyword.value, ast.BinOp)
+        assert isinstance(depth_keyword.value, ast.BinOp)
 
 
 if __name__ == "__main__":

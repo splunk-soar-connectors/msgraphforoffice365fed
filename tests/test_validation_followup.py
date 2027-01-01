@@ -76,9 +76,8 @@ class ValidationFollowupTests(unittest.TestCase):
         assert ('self._state["failed_email_ids"] = sorted(') in (source)
         assert ("the polling checkpoint was not advanced") in (source)
         assert ('self._state["last_time"] = last_time') in (source)
-        self.assertLess(
-            source.index("the polling checkpoint was not advanced"),
-            source.index('self._state["last_time"] = last_time'),
+        assert source.index("the polling checkpoint was not advanced") < source.index(
+            'self._state["last_time"] = last_time'
         )
 
     def test_polling_retries_failed_existing_containers(self):

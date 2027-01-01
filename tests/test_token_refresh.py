@@ -144,7 +144,7 @@ class TokenRefreshTests(unittest.TestCase):
         assert (result.get_status()) == 0
         assert (result.get_message()) == ("")
         assert (connector.requests[0][1]) == ("Bearer old-token")
-        self.assertEqual(connector._state, initial_state)
+        assert connector._state == initial_state
         assert (saved_states) == ([initial_state])
 
     def test_preflight_uses_current_auth_mode_when_both_states_exist(self):
@@ -169,13 +169,13 @@ class TokenRefreshTests(unittest.TestCase):
                     ActionResult(), "/users", download=True
                 )
 
-                self.assertEqual((status, body), (0, {}))
-                self.assertEqual(connector.refresh_count, 1)
-                self.assertEqual(
-                    [request[1] for request in connector.requests],
-                    ["Bearer old-token", "Bearer new-token"],
-                )
-                self.assertTrue(all(request[2] for request in connector.requests))
+                assert (status, body) == (0, {})
+                assert connector.refresh_count == 1
+                assert [request[1] for request in connector.requests] == [
+                    "Bearer old-token",
+                    "Bearer new-token",
+                ]
+                assert all(request[2] for request in connector.requests)
 
     def test_does_not_refresh_for_unrelated_error(self):
         connector = self._connector(
@@ -185,9 +185,9 @@ class TokenRefreshTests(unittest.TestCase):
 
         status, body = connector._make_rest_call_helper(ActionResult(), "/users")
 
-        self.assertEqual((status, body), (-1, None))
-        self.assertEqual(connector.refresh_count, 0)
-        self.assertEqual(len(connector.requests), 1)
+        assert (status, body) == (-1, None)
+        assert connector.refresh_count == 0
+        assert len(connector.requests) == 1
 
     def test_stops_before_graph_request_when_refresh_fails(self):
         connector = self._connector(time.time() - 1, [])
@@ -216,11 +216,12 @@ class TokenRefreshTests(unittest.TestCase):
 
         status, body = connector._make_rest_call_helper(ActionResult(), "/users")
 
-        self.assertEqual((status, body), (0, {}))
-        self.assertEqual(connector.refresh_count, 1)
-        self.assertEqual(
-            [request[1] for request in connector.requests], ["Bearer old-token", "Bearer new-token"]
-        )
+        assert (status, body) == (0, {})
+        assert connector.refresh_count == 1
+        assert [request[1] for request in connector.requests] == [
+            "Bearer old-token",
+            "Bearer new-token",
+        ]
 
     def test_token_failure_sets_action_result_status(self):
         method = _load_method("_get_token", self.namespace)
@@ -233,8 +234,8 @@ class TokenRefreshTests(unittest.TestCase):
 
         status = method(connector, result)
 
-        self.assertEqual(status, -1)
-        self.assertEqual(result.get_status(), -1)
+        assert status == -1
+        assert result.get_status() == -1
         assert (result.get_message()) == ("Unable to generate access token")
 
     def test_preflight_stops_after_cba_token_generator_failure(self):
@@ -249,7 +250,7 @@ class TokenRefreshTests(unittest.TestCase):
         status, body = connector._make_rest_call_helper(result, "/users")
 
         assert ((status, body)) == ((-1, None))
-        self.assertEqual(result.get_status(), -1)
+        assert result.get_status() == -1
         assert (connector.requests) == ([])
 
     def test_cba_validation_failures_set_action_result_status(self):
@@ -275,8 +276,8 @@ class TokenRefreshTests(unittest.TestCase):
 
                 status, body = method(connector, result)
 
-                self.assertEqual((status, body), (-1, None))
-                self.assertEqual(result.get_message(), expected_message)
+                assert (status, body) == (-1, None)
+                assert result.get_message() == expected_message
 
     def test_msal_failure_preserves_cached_auth_on_finalize(self):
         class MsalApplication:
@@ -323,10 +324,10 @@ class TokenRefreshTests(unittest.TestCase):
         finalize_method(connector)
 
         assert ((status, body)) == ((-1, None))
-        self.assertEqual(result.get_status(), -1)
+        assert result.get_status() == -1
         assert ("invalid_client") in (result.get_message())
-        self.assertFalse(connector.requests)
-        self.assertEqual(connector._state, initial_state)
+        assert not connector.requests
+        assert connector._state == initial_state
         assert (saved_states) == ([initial_state])
 
     def test_oauth_without_refresh_token_returns_error_tuple(self):
@@ -455,15 +456,15 @@ class TokenRefreshTests(unittest.TestCase):
 
         status, body = make_rest_call_helper(connector, result, "/me", download=True)
 
-        self.assertEqual((status, body), (0, "downloaded content"))
-        self.assertEqual(result.get_status(), 0)
-        self.assertEqual(
-            [request[0] for request in requests_sent], ["https://graph.microsoft.us/v1.0/me"] * 2
-        )
-        self.assertEqual(
-            [request[1]["Authorization"] for request in requests_sent],
-            ["Bearer old-token", "Bearer new-token"],
-        )
+        assert (status, body) == (0, "downloaded content")
+        assert result.get_status() == 0
+        assert [request[0] for request in requests_sent] == [
+            "https://graph.microsoft.us/v1.0/me"
+        ] * 2
+        assert [request[1]["Authorization"] for request in requests_sent] == [
+            "Bearer old-token",
+            "Bearer new-token",
+        ]
 
 
 if __name__ == "__main__":
